@@ -1,0 +1,126 @@
+=================================================================
+                   TVM Compilation Pipeline
+=================================================================
+
+     PyTorch    TensorFlow    ONNX    MXNet    Others
+        │           │          │        │         │
+        └───────────┴──────────┴────────┴─────────┘
+                            │
+                            ▼
+                  ┌─────────────────────┐
+                  │    Relay IR         │
+                  │  (High-Level IR)    │
+                  └──────────┬──────────┘
+                            │
+        ┌───────────────────┴───────────────────┐
+        │        Relay Optimization Passes      │
+        │                                       │
+        │  • InferType                          │
+        │  • SimplifyInference                  │
+        │  • FoldConstant                       │
+        │  • FuseOps ⭐                        │
+        │  • AlterOpLayout                      │
+        │  • EliminateCommonSubexpr             │
+        │                                       │
+        │  ┌─────────────────────────┐          │
+        │  │  🔴 FP8 Quantization    │ ◄───────┼── Insert Here!
+        │  │      Pass               │          │
+        │  └─────────────────────────┘          │
+        └───────────────────┬───────────────────┘
+                            │
+                            ▼
+                  ┌─────────────────────┐
+                  │  Lowering to        │
+                  │    TensorIR         │
+                  │ (Hardware-aware IR) │
+                  └──────────┬──────────┘
+                            │
+        ┌───────────────────┴───────────────────┐
+        │    TensorIR Schedule & Optimization   │
+        │                                       │
+        │   AutoTVM    Meta-Schedule    Manual  │
+        │      │           │              │     │
+        │      └───────────┴──────────────┘     │
+        │                  │                    │
+        │           ┌──────┴──────┐             │
+        │           │ FP8 Schedule│             │
+        │           └─────────────┘             │
+        └───────────────────┬───────────────────┘
+                            │
+                            ▼
+                  ┌─────────────────────┐
+                  │  Code Generation    │
+                  │                     │
+                  │ LLVM  CUDA  Metal   │
+                  │ Vulkan  WebGL       │
+                  └──────────┬──────────┘
+                             │
+                             ▼
+                  ┌─────────────────────┐
+                  │   TVM Runtime       │
+                  │ Graph/VM Executor   │
+                  └─────────────────────┘
+
+
+=================================================================
+                    FP8 Optimization Flow
+=================================================================
+
+                    Input Model (FP32)
+                            │
+                            ▼
+                 ┌─────────────────────┐
+                 │ Calibration & Stats │
+                 └──────────┬──────────┘
+                            │
+                 ╔══════════▼══════════╗
+                 ║  FP8 Quantization   ║
+                 ║                     ║
+                 ║ • E4M3 for weights  ║
+                 ║ • E5M2 for acts     ║
+                 ║ • Scale management  ║
+                 ╚══════════┬══════════╝
+                            │
+                 ┌──────────▼──────────┐
+                 │   Graph Optimize    │
+                 │ • Quant/Dequant     │
+                 │   fusion            │
+                 │ • Scale propagation │
+                 └──────────┬──────────┘
+                            │
+                 ┌──────────▼──────────┐
+                 │  Hardware-Specific  │
+                 │     Scheduling      │
+                 │ • Tensor Core tiles │
+                 │ • Memory layout     │
+                 └──────────┬──────────┘
+                            │
+                            ▼
+                  Optimized FP8 Model
+
+
+=================================================================
+                      Key Insights
+=================================================================
+
+1. Relay Passes 執行順序很重要
+   - InferType 必須最先
+   - FuseOps 創造優化機會
+   - FP8 Pass 在標準優化後
+
+2. FP8 優化的關鍵點
+   - 正確的 scale 計算
+   - 混合精度累加 (FP8 input, FP32 accumulate)
+   - 與其他 passes 的協同
+
+3. 硬體感知調度
+   - Tensor Core 需要特定 tile size
+   - Memory alignment 很重要
+   - Kernel fusion 減少 memory traffic
+
+4. PackedFunc 貫穿全流程
+   - 統一的函數接口
+   - 跨語言調用
+   - 易於擴展
+
+=================================================================
