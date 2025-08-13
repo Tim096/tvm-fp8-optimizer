@@ -26,6 +26,7 @@
 ### Day 4 (2025-07-20): TVM 內部機制深入學習 ✅
 
 #### 完成項目
+
 - ✅ **Dense Operation Lowering 分析**
   - 建立追蹤腳本 `trace_dense_op.py`
   - 理解不同調度策略（Tiling, Vectorization, Parallelization）
@@ -45,6 +46,7 @@
   - 設計 FP8 特定的 sketch 規則
 
 #### 技術洞察
+
 1. **Memory Access Pattern 是性能關鍵**：Dense op 的優化核心在於優化記憶體訪問模式
 2. **FuseOps 的威力**：融合多個操作可以顯著減少 memory traffic
 3. **PackedFunc 的優雅設計**：統一接口簡化了複雜系統，實現了零開銷抽象
@@ -52,25 +54,30 @@
 5. **FP8 需要混合精度**：輸入 FP8，累加必須用 FP32 保證精度
 
 #### 遇到的挑戰
+
 - **問題**：沒有實際 TVM 環境，無法執行追蹤腳本
 - **解決**：通過閱讀源碼和文檔理解原理，用模擬實現驗證概念
 - **收穫**：深入理解了設計原理，而非僅會調用 API
 
 #### 明日計畫
+
 1. 研讀 TVM codebase 中的 relay/transform 目錄
 2. 繪製完整的 TVM compilation pipeline 流程圖
 3. 開始設計 FP8 Quantization Pass 架構
 
 ### Day 5-6: Quantization Pass 架構設計
+
 - [ ] 研讀 relay/transform 源碼
 - [ ] 設計 FP8 Quantization Pass 架構
 - [ ] 實作基本的 visitor pattern
 
 ### Day 7-8: TensorIR Schedule 優化
+
 - [ ] 基於 dense lowering 的理解設計優化
 - [ ] 實作 FP8 特定的 schedule
 
 ### Day 9: Benchmark 系統建立
+
 - [ ] 建立性能測試框架
 - [ ] 設計多維度分析方案
 
@@ -81,16 +88,20 @@
 ### Day X - [日期]
 
 #### 完成項目
+
 - [ ] 具體成果...
 
 #### 技術洞察
+
 - 發現了什麼有趣的技術細節？
 - 哪些假設被推翻了？
 
 #### 遇到的挑戰
+
 - 問題描述
 - 嘗試的解法
 - 最終方案
 
 #### 明日計畫
+
 - 根據今天的發現，需要調整什麼？
