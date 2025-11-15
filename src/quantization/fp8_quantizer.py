@@ -254,20 +254,18 @@ class LayerQuantizer:
             output_fp32 += bias
 
         # FP8 forward pass
-        # Note: In real hardware, GEMM is done in FP8, accumulation in FP32
+        # Note: quantize_tensor returns dequantized values (FP32), not raw FP8 ints
+        # So weight_q and act_q are already scaled back to FP32 range
         weight_q = quant_result['weight']
-        weight_scale = quant_result['weight_scale']
 
         if 'activation' in quant_result:
             act_q = quant_result['activation']
-            act_scale = quant_result['activation_scale']
         else:
             act_q = activation
-            act_scale = 1.0
 
-        # Simulate FP8 GEMM: (act_q * act_scale) @ (weight_q * weight_scale).T
-        # Optimized hardware computes: (act_q @ weight_q.T) * (act_scale * weight_scale)
-        output_fp8 = np.matmul(act_q, weight_q.T) * (act_scale * weight_scale)
+        # Since tensors are already dequantized, we just do normal matmul
+        # The quantization error comes from the limited FP8 precision
+        output_fp8 = np.matmul(act_q, weight_q.T)
 
         if bias is not None:
             output_fp8 += bias
@@ -278,8 +276,8 @@ class LayerQuantizer:
             'max_error': float(error.max()),
             'mean_error': float(error.mean()),
             'relative_error': float(error.mean() / (np.abs(output_fp32).mean() + 1e-10)),
-            'weight_scale': weight_scale,
-            'activation_scale': act_scale if 'activation' in quant_result else None,
+            'weight_scale': quant_result['weight_scale'],
+            'activation_scale': quant_result.get('activation_scale', None),
         }
 
         return output_fp8, stats

@@ -1,0 +1,21 @@
+# Include documentation
+include README.md
+include LICENSE
+include PROJECT_STATUS.md
+include ROADMAP.md
+include CONTRIBUTING.md
+
+# Include requirements
+include requirements.txt
+
+# Include examples
+recursive-include examples *.py
+
+# Include tests
+recursive-include tests *.py
+
+# Exclude build artifacts
+global-exclude *.pyc
+global-exclude __pycache__
+global-exclude *.so
+global-exclude .DS_Store
